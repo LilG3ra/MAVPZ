@@ -20,39 +20,71 @@ flowchart TD
 
         DB[("«database»<br/>Database")]
 
+        ICatalog(("ICatalogAPI"))
+        IOrder(("IOrderAPI"))
+        IStaff(("IStaffAPI"))
+        ICatalogSvc(("ICatalogService"))
+        IOrderSvc(("IOrderService"))
+        IStock(("IStockCheck"))
+        IData(("IDataAccess"))
+        IDB(("IDatabase"))
+
     end
 
     Customer --> CatalogUI
     Customer --> OrderUI
     Staff --> StaffUI
 
-    CatalogUI -.->|ICatalogAPI| API
-    OrderUI -.->|IOrderAPI| API
-    StaffUI -.->|IStaffAPI| API
+    CatalogUI -.->|required| ICatalog
+    OrderUI -.->|required<br/>HTTPS / TLS 1.2+| IOrder
+    StaffUI -.->|required| IStaff
 
-    API -.->|ICatalogService| Catalog
-    API -.->|IOrderService| Order
+    ICatalog ---|provided| API
+    IOrder ---|provided| API
+    IStaff ---|provided| API
 
-    Order -.->|IStockCheck| Stock
+    API -.->|required| ICatalogSvc
+    API -.->|required| IOrderSvc
 
-    Catalog -.->|IDataAccess| Data
-    Order -.->|IDataAccess| Data
-    Stock -.->|IDataAccess| Data
+    ICatalogSvc ---|provided| Catalog
+    IOrderSvc ---|provided| Order
 
-    Data -.->|IDatabase| DB
+    Order -.->|required| IStock
+    IStock ---|provided| Stock
+
+    Catalog -.->|required| IData
+    Order -.->|required| IData
+    Stock -.->|required| IData
+
+    IData ---|provided| Data
+
+    Data -.->|required| IDB
+    IDB ---|provided| DB
+
+    subgraph External["External Integrations - Out of Scope"]
+        Payment["Payment"]
+        Notification["SMS / Email"]
+        Identity["OAuth / Identity"]
+        Delivery["Delivery API"]
+    end
 
     classDef actor fill:#fff7ed,stroke:#fb923c,color:#333333;
     classDef ui fill:#e8f1ff,stroke:#4777a8,color:#16324e;
     classDef api fill:#eaf7f7,stroke:#4f8f90,color:#173d40;
     classDef service fill:#f1f0fb,stroke:#8175b4,color:#312852;
     classDef database fill:#f1f4f7,stroke:#687b8d,color:#263746;
+    classDef interface fill:#ffffff,stroke:#64748b,stroke-width:2px,color:#263746;
+    classDef external fill:#f5f5f5,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b;
 
     class Customer,Staff actor;
     class CatalogUI,OrderUI,StaffUI ui;
     class API,Data api;
     class Catalog,Order,Stock service;
     class DB database;
+    class ICatalog,IOrder,IStaff,ICatalogSvc,IOrderSvc,IStock,IData,IDB interface;
+    class Payment,Notification,Identity,Delivery external;
 
     style System fill:#fafafa,stroke:#64748b,stroke-width:2px,color:#333333;
     style UI fill:#f0f7ff,stroke:#4777a8,color:#16324e;
     style Backend fill:#f8f5ff,stroke:#8175b4,color:#312852;
+    style External fill:#fafafa,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b;
